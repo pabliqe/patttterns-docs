@@ -135,50 +135,74 @@
 <p><code dir="auto">SIGNUP_ADMIN_NOTIFY.sql</code> <strong>keeps</strong> <code dir="auto">handle_new_user()</code> (profile bootstrap) and adds <code dir="auto">notify_on_auth_user_change</code> for mail.</p>
 <hr>
 <div class="sl-heading-wrapper level-h2"><h2 id="weekly-report-weekly-admin-report">Weekly report (<code dir="auto">weekly-admin-report</code>)</h2><a class="sl-anchor-link" href="#weekly-report-weekly-admin-report"><span aria-hidden="true" class="sl-anchor-icon"><svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="m12.11 15.39-3.88 3.88a2.52 2.52 0 0 1-3.5 0 2.47 2.47 0 0 1 0-3.5l3.88-3.88a1 1 0 1 0-1.42-1.42l-3.88 3.89a4.48 4.48 0 0 0 6.33 6.33l3.89-3.88a1 1 0 0 0-1.42-1.42m8.58-12.08a4.49 4.49 0 0 0-6.33 0l-3.89 3.88a1 1 0 1 0 1.42 1.42l3.88-3.88a2.52 2.52 0 0 1 3.5 0 2.47 2.47 0 0 1 0 3.5l-3.88 3.88a1 1 0 0 0 0 1.42 1 1 0 0 0 1.42 0l3.88-3.89a4.49 4.49 0 0 0 0-6.33M8.83 15.17a1 1 0 0 0 .71.29 1 1 0 0 0 .71-.29l4.92-4.92a1 1 0 1 0-1.42-1.42l-4.92 4.92a1 1 0 0 0 0 1.42"></path></svg></span><span class="sr-only" data-pagefind-ignore>Section titled “Weekly report (weekly-admin-report)”</span></a></div>
-<p>v1 metrics from Supabase only:</p>
+<p>The digest compares the current window <code dir="auto">[now - days, now]</code> to the previous window of the same length. Flow metrics are <code dir="auto">{ current, previous, delta }</code>. The email is a dashboard: hero (total users + daily signup strip), a 2×3 card grid with +/- pills, and a full-width <strong>Other metrics</strong> row.</p>
 <table>
 <thead>
 <tr>
+<th>Block</th>
 <th>Metric</th>
 <th>Source</th>
 </tr>
 </thead>
 <tbody>
 <tr>
+<td>Hero</td>
+<td>Total users</td>
+<td><code dir="auto">auth.users</code> stock (previous = users with <code dir="auto">created_at</code> before this window)</td>
+</tr>
+<tr>
+<td>Hero strip</td>
+<td>Daily signups</td>
+<td><code dir="auto">auth.users.created_at</code> bucketed by UTC date</td>
+</tr>
+<tr>
+<td>Grid</td>
 <td>New signups</td>
-<td><code dir="auto">auth.users.created_at</code></td>
+<td><code dir="auto">auth.users.created_at</code> in each window</td>
 </tr>
 <tr>
+<td>Grid</td>
 <td>Users who signed in</td>
-<td><code dir="auto">auth.users.last_sign_in_at</code></td>
+<td><code dir="auto">auth.users.last_sign_in_at</code> (latest login only, not every session)</td>
 </tr>
 <tr>
+<td>Grid</td>
 <td>New bookmarks</td>
 <td><code dir="auto">public.bookmarks.created_at</code></td>
 </tr>
 <tr>
+<td>Grid</td>
 <td>Users who bookmarked</td>
 <td>distinct <code dir="auto">bookmarks.user_id</code></td>
 </tr>
 <tr>
+<td>Grid</td>
 <td>Vote actions</td>
 <td><code dir="auto">pattern_vote_choices.updated_at</code></td>
 </tr>
 <tr>
-<td>Total libraries / sharing</td>
-<td><code dir="auto">user_profiles</code> snapshot</td>
+<td>Grid</td>
+<td>New libraries</td>
+<td><code dir="auto">public.libraries.created_at</code></td>
 </tr>
 <tr>
+<td>Other</td>
+<td>Total libraries / sharing</td>
+<td><code dir="auto">public.libraries</code> snapshot (<code dir="auto">share_enabled</code>)</td>
+</tr>
+<tr>
+<td>Other</td>
 <td>Top saved patterns</td>
-<td>top 5 <code dir="auto">bookmarks</code> in period</td>
+<td>top 5 <code dir="auto">bookmarks</code> in the current window</td>
 </tr>
 </tbody>
 </table>
-<p><strong>Omitted:</strong> code exports (GA4 only), weekly library creates (<code dir="auto">user_profiles</code> has no <code dir="auto">created_at</code>).</p>
+<p><strong>Omitted:</strong> code exports (GA4 only). <code dir="auto">libraries_sharing</code> has no historical toggle log, so it has no +/- pill.</p>
+<p>Markup lives in the <strong>Weekly Report</strong> Resend template (<a href="https://github.com/pabliqe/patttterns-next/blob/main/docs/templates/resend-patttterns-weekly.html"><code dir="auto">docs/templates/resend-patttterns-weekly.html</code></a>). The function only sends short scalars (Resend caps each template variable at 2,000 characters). Dynamic Note stays the generic admin template for signup/delete.</p>
 <div class="sl-heading-wrapper level-h3"><h3 id="cli-setup">CLI setup</h3><a class="sl-anchor-link" href="#cli-setup"><span aria-hidden="true" class="sl-anchor-icon"><svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="m12.11 15.39-3.88 3.88a2.52 2.52 0 0 1-3.5 0 2.47 2.47 0 0 1 0-3.5l3.88-3.88a1 1 0 1 0-1.42-1.42l-3.88 3.89a4.48 4.48 0 0 0 6.33 6.33l3.89-3.88a1 1 0 0 0-1.42-1.42m8.58-12.08a4.49 4.49 0 0 0-6.33 0l-3.89 3.88a1 1 0 1 0 1.42 1.42l3.88-3.88a2.52 2.52 0 0 1 3.5 0 2.47 2.47 0 0 1 0 3.5l-3.88 3.88a1 1 0 0 0 0 1.42 1 1 0 0 0 1.42 0l3.88-3.89a4.49 4.49 0 0 0 0-6.33M8.83 15.17a1 1 0 0 0 .71.29 1 1 0 0 0 .71-.29l4.92-4.92a1 1 0 1 0-1.42-1.42l-4.92 4.92a1 1 0 0 0 0 1.42"></path></svg></span><span class="sr-only" data-pagefind-ignore>Section titled “CLI setup”</span></a></div>
 <div class="expressive-code"><figure class="frame is-terminal not-content"><figcaption class="header"><span class="title"></span><span class="sr-only">Terminal window</span></figcaption><pre data-language="bash"><code><div class="ec-line"><div class="code"><span style="--0:#919F9F;--1:#5F636F"># Prerequisites: same Resend secrets as realtime notify (see below)</span></div></div><div class="ec-line"><div class="code"><span style="--0:#82AAFF;--1:#3B61B0">npm</span><span style="--0:#D6DEEB;--1:#403F53"> </span><span style="--0:#ECC48D;--1:#3B61B0">run</span><span style="--0:#D6DEEB;--1:#403F53"> </span><span style="--0:#ECC48D;--1:#3B61B0">supabase:setup:weekly-report</span></div></div></code></pre><div class="copy"><div aria-live="polite"></div><button title="Copy to clipboard" data-copied="Copied!" data-code="npm run supabase:setup:weekly-report"><div></div></button></div></figure></div>
 <p>Or step by step:</p>
-<div class="expressive-code"><figure class="frame is-terminal not-content"><figcaption class="header"><span class="title"></span><span class="sr-only">Terminal window</span></figcaption><pre data-language="bash"><code><div class="ec-line"><div class="code"><span style="--0:#82AAFF;--1:#3B61B0">npm</span><span style="--0:#D6DEEB;--1:#403F53"> </span><span style="--0:#ECC48D;--1:#3B61B0">run</span><span style="--0:#D6DEEB;--1:#403F53"> </span><span style="--0:#ECC48D;--1:#3B61B0">supabase:deploy:weekly-report</span></div></div><div class="ec-line"><div class="code"><span style="--0:#82AAFF;--1:#3B61B0">npm</span><span style="--0:#D6DEEB;--1:#403F53"> </span><span style="--0:#ECC48D;--1:#3B61B0">run</span><span style="--0:#D6DEEB;--1:#403F53"> </span><span style="--0:#ECC48D;--1:#3B61B0">supabase:sql:weekly-metrics</span><span style="--0:#D6DEEB;--1:#403F53">          </span><span style="--0:#919F9F;--1:#5F636F"># paste generated SQL</span></div></div><div class="ec-line"><div class="code"><span style="--0:#82AAFF;--1:#3B61B0">npm</span><span style="--0:#D6DEEB;--1:#403F53"> </span><span style="--0:#ECC48D;--1:#3B61B0">run</span><span style="--0:#D6DEEB;--1:#403F53"> </span><span style="--0:#ECC48D;--1:#3B61B0">supabase:send:weekly-report</span><span style="--0:#D6DEEB;--1:#403F53">          </span><span style="--0:#919F9F;--1:#5F636F"># test send now (does not use cron)</span></div></div><div class="ec-line"><div class="code"><span style="--0:#82AAFF;--1:#3B61B0">npm</span><span style="--0:#D6DEEB;--1:#403F53"> </span><span style="--0:#ECC48D;--1:#3B61B0">run</span><span style="--0:#D6DEEB;--1:#403F53"> </span><span style="--0:#ECC48D;--1:#3B61B0">supabase:sql:weekly-cron</span><span style="--0:#D6DEEB;--1:#403F53">             </span><span style="--0:#919F9F;--1:#5F636F"># render Monday 09:00 UTC job — paste it</span></div></div></code></pre><div class="copy"><div aria-live="polite"></div><button title="Copy to clipboard" data-copied="Copied!" data-code="npm run supabase:deploy:weekly-reportnpm run supabase:sql:weekly-metrics          # paste generated SQLnpm run supabase:send:weekly-report          # test send now (does not use cron)npm run supabase:sql:weekly-cron             # render Monday 09:00 UTC job — paste it"><div></div></button></div></figure></div>
+<div class="expressive-code"><figure class="frame is-terminal not-content"><figcaption class="header"><span class="title"></span><span class="sr-only">Terminal window</span></figcaption><pre data-language="bash"><code><div class="ec-line"><div class="code"><span style="--0:#919F9F;--1:#5F636F"># 1. Paste docs/templates/resend-patttterns-weekly.html into the Weekly Report template</span></div></div><div class="ec-line"><div class="code"><span style="--0:#919F9F;--1:#5F636F">#    Delete leftover DETAILS_HTML from the duplicate. Publish.</span></div></div><div class="ec-line"><div class="code"><span style="--0:#919F9F;--1:#5F636F"># 2. Put the template UUID in .env.local as RESEND_WEEKLY_TEMPLATE_ID</span></div></div><div class="ec-line"><div class="code"><span style="--0:#82AAFF;--1:#3B61B0">npm</span><span style="--0:#D6DEEB;--1:#403F53"> </span><span style="--0:#ECC48D;--1:#3B61B0">run</span><span style="--0:#D6DEEB;--1:#403F53"> </span><span style="--0:#ECC48D;--1:#3B61B0">supabase:secrets:resend</span></div></div><div class="ec-line"><div class="code"><span style="--0:#82AAFF;--1:#3B61B0">npm</span><span style="--0:#D6DEEB;--1:#403F53"> </span><span style="--0:#ECC48D;--1:#3B61B0">run</span><span style="--0:#D6DEEB;--1:#403F53"> </span><span style="--0:#ECC48D;--1:#3B61B0">supabase:sql:weekly-metrics</span><span style="--0:#D6DEEB;--1:#403F53">          </span><span style="--0:#919F9F;--1:#5F636F"># paste generated SQL (two-window RPC)</span></div></div><div class="ec-line"><div class="code"><span style="--0:#82AAFF;--1:#3B61B0">npm</span><span style="--0:#D6DEEB;--1:#403F53"> </span><span style="--0:#ECC48D;--1:#3B61B0">run</span><span style="--0:#D6DEEB;--1:#403F53"> </span><span style="--0:#ECC48D;--1:#3B61B0">supabase:deploy:weekly-report</span></div></div><div class="ec-line"><div class="code"><span style="--0:#82AAFF;--1:#3B61B0">npm</span><span style="--0:#D6DEEB;--1:#403F53"> </span><span style="--0:#ECC48D;--1:#3B61B0">run</span><span style="--0:#D6DEEB;--1:#403F53"> </span><span style="--0:#ECC48D;--1:#3B61B0">supabase:send:weekly-report</span><span style="--0:#D6DEEB;--1:#403F53">          </span><span style="--0:#919F9F;--1:#5F636F"># test send now (does not use cron)</span></div></div><div class="ec-line"><div class="code"><span style="--0:#82AAFF;--1:#3B61B0">npm</span><span style="--0:#D6DEEB;--1:#403F53"> </span><span style="--0:#ECC48D;--1:#3B61B0">run</span><span style="--0:#D6DEEB;--1:#403F53"> </span><span style="--0:#ECC48D;--1:#3B61B0">supabase:sql:weekly-cron</span><span style="--0:#D6DEEB;--1:#403F53">             </span><span style="--0:#919F9F;--1:#5F636F"># render Monday 09:00 UTC job — paste it</span></div></div></code></pre><div class="copy"><div aria-live="polite"></div><button title="Copy to clipboard" data-copied="Copied!" data-code="npm run supabase:secrets:resendnpm run supabase:sql:weekly-metrics          # paste generated SQL (two-window RPC)npm run supabase:deploy:weekly-reportnpm run supabase:send:weekly-report          # test send now (does not use cron)npm run supabase:sql:weekly-cron             # render Monday 09:00 UTC job — paste it"><div></div></button></div></figure></div>
 <p><strong>Send manually anytime:</strong></p>
 <div class="expressive-code"><figure class="frame is-terminal not-content"><figcaption class="header"><span class="title"></span><span class="sr-only">Terminal window</span></figcaption><pre data-language="bash"><code><div class="ec-line"><div class="code"><span style="--0:#82AAFF;--1:#3B61B0">npm</span><span style="--0:#D6DEEB;--1:#403F53"> </span><span style="--0:#ECC48D;--1:#3B61B0">run</span><span style="--0:#D6DEEB;--1:#403F53"> </span><span style="--0:#ECC48D;--1:#3B61B0">supabase:send:weekly-report</span></div></div><div class="ec-line"><div class="code"><span style="--0:#919F9F;--1:#5F636F"># or custom window:</span></div></div><div class="ec-line"><div class="code"><span style="--0:#82AAFF;--1:#3B61B0">bash</span><span style="--0:#D6DEEB;--1:#403F53"> </span><span style="--0:#ECC48D;--1:#3B61B0">scripts/send-weekly-admin-report.sh</span><span style="--0:#D6DEEB;--1:#403F53"> </span><span style="--0:#F78C6C;--1:#AA0982">14</span></div></div></code></pre><div class="copy"><div aria-live="polite"></div><button title="Copy to clipboard" data-copied="Copied!" data-code="npm run supabase:send:weekly-reportbash scripts/send-weekly-admin-report.sh 14"><div></div></button></div></figure></div>
 <hr>
@@ -205,7 +229,11 @@
 </tr>
 <tr>
 <td><code dir="auto">docs/templates/resend-patttterns-admin.html</code></td>
-<td>Resend HTML template</td>
+<td>Dynamic Note (signup/delete/library)</td>
+</tr>
+<tr>
+<td><code dir="auto">docs/templates/resend-patttterns-weekly.html</code></td>
+<td>Weekly Report (dashboard scalars)</td>
 </tr>
 <tr>
 <td><code dir="auto">docs/queries/WEEKLY_ADMIN_METRICS.sql</code></td>
@@ -228,7 +256,7 @@
 <hr>
 <div class="sl-heading-wrapper level-h2"><h2 id="environment-variables">Environment variables</h2><a class="sl-anchor-link" href="#environment-variables"><span aria-hidden="true" class="sl-anchor-icon"><svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="m12.11 15.39-3.88 3.88a2.52 2.52 0 0 1-3.5 0 2.47 2.47 0 0 1 0-3.5l3.88-3.88a1 1 0 1 0-1.42-1.42l-3.88 3.89a4.48 4.48 0 0 0 6.33 6.33l3.89-3.88a1 1 0 0 0-1.42-1.42m8.58-12.08a4.49 4.49 0 0 0-6.33 0l-3.89 3.88a1 1 0 1 0 1.42 1.42l3.88-3.88a2.52 2.52 0 0 1 3.5 0 2.47 2.47 0 0 1 0 3.5l-3.88 3.88a1 1 0 0 0 0 1.42 1 1 0 0 0 1.42 0l3.88-3.89a4.49 4.49 0 0 0 0-6.33M8.83 15.17a1 1 0 0 0 .71.29 1 1 0 0 0 .71-.29l4.92-4.92a1 1 0 1 0-1.42-1.42l-4.92 4.92a1 1 0 0 0 0 1.42"></path></svg></span><span class="sr-only" data-pagefind-ignore>Section titled “Environment variables”</span></a></div>
 <div class="sl-heading-wrapper level-h3"><h3 id="local--envlocal-gitignored">Local — <code dir="auto">.env.local</code> (gitignored)</h3><a class="sl-anchor-link" href="#local--envlocal-gitignored"><span aria-hidden="true" class="sl-anchor-icon"><svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="m12.11 15.39-3.88 3.88a2.52 2.52 0 0 1-3.5 0 2.47 2.47 0 0 1 0-3.5l3.88-3.88a1 1 0 1 0-1.42-1.42l-3.88 3.89a4.48 4.48 0 0 0 6.33 6.33l3.89-3.88a1 1 0 0 0-1.42-1.42m8.58-12.08a4.49 4.49 0 0 0-6.33 0l-3.89 3.88a1 1 0 1 0 1.42 1.42l3.88-3.88a2.52 2.52 0 0 1 3.5 0 2.47 2.47 0 0 1 0 3.5l-3.88 3.88a1 1 0 0 0 0 1.42 1 1 0 0 0 1.42 0l3.88-3.89a4.49 4.49 0 0 0 0-6.33M8.83 15.17a1 1 0 0 0 .71.29 1 1 0 0 0 .71-.29l4.92-4.92a1 1 0 1 0-1.42-1.42l-4.92 4.92a1 1 0 0 0 0 1.42"></path></svg></span><span class="sr-only" data-pagefind-ignore>Section titled “Local — .env.local (gitignored)”</span></a></div>
-<div class="expressive-code"><figure class="frame not-content"><figcaption class="header"></figcaption><pre data-language="env"><code><div class="ec-line"><div class="code"><span style="--0:#d6deeb;--1:#403f53">SUPABASE_PROJECT_REF=your-project-ref</span></div></div><div class="ec-line"><div class="code"><span style="--0:#d6deeb;--1:#403f53">SIGNUP_WEBHOOK_SECRET=your-hex-secret</span></div></div><div class="ec-line"><div class="code"><span style="--0:#d6deeb;--1:#403f53">RESEND_ADMIN_TEMPLATE_ID=your-published-admin-template-id</span></div></div><div class="ec-line"><div class="code"><span style="--0:#d6deeb;--1:#403f53">RESEND_WELCOME_TEMPLATE_ID=c56e3f1f-f1c8-48c7-8191-ec7c974ccd7c</span></div></div></code></pre><div class="copy"><div aria-live="polite"></div><button title="Copy to clipboard" data-copied="Copied!" data-code="SUPABASE_PROJECT_REF=your-project-refSIGNUP_WEBHOOK_SECRET=your-hex-secretRESEND_ADMIN_TEMPLATE_ID=your-published-admin-template-idRESEND_WELCOME_TEMPLATE_ID=c56e3f1f-f1c8-48c7-8191-ec7c974ccd7c"><div></div></button></div></figure></div>
+<div class="expressive-code"><figure class="frame not-content"><figcaption class="header"></figcaption><pre data-language="env"><code><div class="ec-line"><div class="code"><span style="--0:#d6deeb;--1:#403f53">SUPABASE_PROJECT_REF=your-project-ref</span></div></div><div class="ec-line"><div class="code"><span style="--0:#d6deeb;--1:#403f53">SIGNUP_WEBHOOK_SECRET=your-hex-secret</span></div></div><div class="ec-line"><div class="code"><span style="--0:#d6deeb;--1:#403f53">RESEND_ADMIN_TEMPLATE_ID=your-published-admin-template-id</span></div></div><div class="ec-line"><div class="code"><span style="--0:#d6deeb;--1:#403f53">RESEND_WEEKLY_TEMPLATE_ID=your-published-weekly-template-id</span></div></div><div class="ec-line"><div class="code"><span style="--0:#d6deeb;--1:#403f53">RESEND_WELCOME_TEMPLATE_ID=c56e3f1f-f1c8-48c7-8191-ec7c974ccd7c</span></div></div></code></pre><div class="copy"><div aria-live="polite"></div><button title="Copy to clipboard" data-copied="Copied!" data-code="SUPABASE_PROJECT_REF=your-project-refSIGNUP_WEBHOOK_SECRET=your-hex-secretRESEND_ADMIN_TEMPLATE_ID=your-published-admin-template-idRESEND_WEEKLY_TEMPLATE_ID=your-published-weekly-template-idRESEND_WELCOME_TEMPLATE_ID=c56e3f1f-f1c8-48c7-8191-ec7c974ccd7c"><div></div></button></div></figure></div>
 <p>Push Resend secrets to Supabase (<code dir="auto">npx supabase login</code> first). Do <strong>not</strong> put <code dir="auto">SUPABASE_ACCESS_TOKEN</code> in <code dir="auto">.env.local</code> — a stale token overrides the CLI session.</p>
 <div class="expressive-code"><figure class="frame is-terminal not-content"><figcaption class="header"><span class="title"></span><span class="sr-only">Terminal window</span></figcaption><pre data-language="bash"><code><div class="ec-line"><div class="code"><span style="--0:#82AAFF;--1:#3B61B0">npx</span><span style="--0:#D6DEEB;--1:#403F53"> </span><span style="--0:#ECC48D;--1:#3B61B0">supabase</span><span style="--0:#D6DEEB;--1:#403F53"> </span><span style="--0:#ECC48D;--1:#3B61B0">login</span></div></div><div class="ec-line"><div class="code"><span style="--0:#82AAFF;--1:#3B61B0">npm</span><span style="--0:#D6DEEB;--1:#403F53"> </span><span style="--0:#ECC48D;--1:#3B61B0">run</span><span style="--0:#D6DEEB;--1:#403F53"> </span><span style="--0:#ECC48D;--1:#3B61B0">supabase:secrets:resend</span></div></div></code></pre><div class="copy"><div aria-live="polite"></div><button title="Copy to clipboard" data-copied="Copied!" data-code="npx supabase loginnpm run supabase:secrets:resend"><div></div></button></div></figure></div>
 <div class="sl-heading-wrapper level-h3"><h3 id="runtime--supabase-edge-function-secrets">Runtime — Supabase Edge Function secrets</h3><a class="sl-anchor-link" href="#runtime--supabase-edge-function-secrets"><span aria-hidden="true" class="sl-anchor-icon"><svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="m12.11 15.39-3.88 3.88a2.52 2.52 0 0 1-3.5 0 2.47 2.47 0 0 1 0-3.5l3.88-3.88a1 1 0 1 0-1.42-1.42l-3.88 3.89a4.48 4.48 0 0 0 6.33 6.33l3.89-3.88a1 1 0 0 0-1.42-1.42m8.58-12.08a4.49 4.49 0 0 0-6.33 0l-3.89 3.88a1 1 0 1 0 1.42 1.42l3.88-3.88a2.52 2.52 0 0 1 3.5 0 2.47 2.47 0 0 1 0 3.5l-3.88 3.88a1 1 0 0 0 0 1.42 1 1 0 0 0 1.42 0l3.88-3.89a4.49 4.49 0 0 0 0-6.33M8.83 15.17a1 1 0 0 0 .71.29 1 1 0 0 0 .71-.29l4.92-4.92a1 1 0 1 0-1.42-1.42l-4.92 4.92a1 1 0 0 0 0 1.42"></path></svg></span><span class="sr-only" data-pagefind-ignore>Section titled “Runtime — Supabase Edge Function secrets”</span></a></div>
@@ -254,7 +282,12 @@
 <tr>
 <td><code dir="auto">RESEND_ADMIN_TEMPLATE_ID</code></td>
 <td>Yes</td>
-<td>Published Resend admin/weekly template ID</td>
+<td>Published Dynamic Note template (signup/delete)</td>
+</tr>
+<tr>
+<td><code dir="auto">RESEND_WEEKLY_TEMPLATE_ID</code></td>
+<td>Yes (weekly)</td>
+<td>Published Weekly Report template</td>
 </tr>
 <tr>
 <td><code dir="auto">RESEND_WELCOME_TEMPLATE_ID</code></td>
@@ -278,10 +311,10 @@
 </tr>
 </tbody>
 </table>
-<div class="expressive-code"><figure class="frame is-terminal not-content"><figcaption class="header"><span class="title"></span><span class="sr-only">Terminal window</span></figcaption><pre data-language="bash"><code><div class="ec-line"><div class="code"><span style="--0:#82AAFF;--1:#3B61B0">npx</span><span style="--0:#D6DEEB;--1:#403F53"> </span><span style="--0:#ECC48D;--1:#3B61B0">supabase</span><span style="--0:#D6DEEB;--1:#403F53"> </span><span style="--0:#ECC48D;--1:#3B61B0">secrets</span><span style="--0:#D6DEEB;--1:#403F53"> </span><span style="--0:#ECC48D;--1:#3B61B0">set</span><span style="--0:#D6DEEB;--1:#403F53"> </span><span style="--0:#F78C6C;--1:#AA0982">\</span></div></div><div class="ec-line"><div class="code"><span class="indent">  </span><span style="--0:#ECC48D;--1:#3B61B0">RESEND_API_KEY=re_...</span><span style="--0:#D6DEEB;--1:#403F53"> </span><span style="--0:#F78C6C;--1:#AA0982">\</span></div></div><div class="ec-line"><div class="code"><span class="indent">  </span><span style="--0:#ECC48D;--1:#3B61B0">RESEND_FROM_ADDRESS=</span><span style="--0:#D9F5DD;--1:#111111">"</span><span style="--0:#ECC48D;--1:#984E4D">PATTTTERNS &lt;notifications@yourdomain.com&gt;</span><span style="--0:#D9F5DD;--1:#111111">"</span><span style="--0:#D6DEEB;--1:#403F53"> </span><span style="--0:#F78C6C;--1:#AA0982">\</span></div></div><div class="ec-line"><div class="code"><span class="indent">  </span><span style="--0:#ECC48D;--1:#3B61B0">RESEND_ADMIN_TEMPLATE_ID=your-published-admin-template-id</span><span style="--0:#D6DEEB;--1:#403F53"> </span><span style="--0:#F78C6C;--1:#AA0982">\</span></div></div><div class="ec-line"><div class="code"><span class="indent">  </span><span style="--0:#ECC48D;--1:#3B61B0">RESEND_WELCOME_TEMPLATE_ID=c56e3f1f-f1c8-48c7-8191-ec7c974ccd7c</span><span style="--0:#D6DEEB;--1:#403F53"> </span><span style="--0:#F78C6C;--1:#AA0982">\</span></div></div><div class="ec-line"><div class="code"><span class="indent">  </span><span style="--0:#ECC48D;--1:#3B61B0">ADMIN_NOTIFICATION_EMAIL=you@example.com</span><span style="--0:#D6DEEB;--1:#403F53"> </span><span style="--0:#F78C6C;--1:#AA0982">\</span></div></div><div class="ec-line"><div class="code"><span class="indent">  </span><span style="--0:#ECC48D;--1:#3B61B0">SIGNUP_WEBHOOK_SECRET=</span><span style="--0:#D9F5DD;--1:#111111">"</span><span style="--0:#ECC48D;--1:#984E4D">$(</span><span style="--0:#82AAFF;--1:#3B61B0">openssl</span><span style="--0:#ECC48D;--1:#984E4D"> </span><span style="--0:#ECC48D;--1:#3B61B0">rand</span><span style="--0:#ECC48D;--1:#984E4D"> </span><span style="--0:#82AAFF;--1:#3B61B0">-hex</span><span style="--0:#ECC48D;--1:#984E4D"> </span><span style="--0:#F78C6C;--1:#AA0982">32</span><span style="--0:#ECC48D;--1:#984E4D">)</span><span style="--0:#D9F5DD;--1:#111111">"</span><span style="--0:#D6DEEB;--1:#403F53"> </span><span style="--0:#F78C6C;--1:#AA0982">\</span></div></div><div class="ec-line"><div class="code"><span class="indent">  </span><span style="--0:#ECC48D;--1:#3B61B0">APP_URL=https://patttterns.com</span><span style="--0:#D6DEEB;--1:#403F53"> </span><span style="--0:#F78C6C;--1:#AA0982">\</span></div></div><div class="ec-line"><div class="code"><span class="indent">  </span><span style="--0:#82AAFF;--1:#3B61B0">--project-ref</span><span style="--0:#D6DEEB;--1:#403F53"> </span><span style="--0:#ECC48D;--1:#3B61B0">YOUR_PROJECT_REF</span></div></div></code></pre><div class="copy"><div aria-live="polite"></div><button title="Copy to clipboard" data-copied="Copied!" data-code="npx supabase secrets set \  RESEND_API_KEY=re_... \  RESEND_FROM_ADDRESS=&quot;PATTTTERNS <notifications@yourdomain.com>&quot; \  RESEND_ADMIN_TEMPLATE_ID=your-published-admin-template-id \  RESEND_WELCOME_TEMPLATE_ID=c56e3f1f-f1c8-48c7-8191-ec7c974ccd7c \  ADMIN_NOTIFICATION_EMAIL=you@example.com \  SIGNUP_WEBHOOK_SECRET=&quot;$(openssl rand -hex 32)&quot; \  APP_URL=https://patttterns.com \  --project-ref YOUR_PROJECT_REF"><div></div></button></div></figure></div>
+<div class="expressive-code"><figure class="frame is-terminal not-content"><figcaption class="header"><span class="title"></span><span class="sr-only">Terminal window</span></figcaption><pre data-language="bash"><code><div class="ec-line"><div class="code"><span style="--0:#82AAFF;--1:#3B61B0">npx</span><span style="--0:#D6DEEB;--1:#403F53"> </span><span style="--0:#ECC48D;--1:#3B61B0">supabase</span><span style="--0:#D6DEEB;--1:#403F53"> </span><span style="--0:#ECC48D;--1:#3B61B0">secrets</span><span style="--0:#D6DEEB;--1:#403F53"> </span><span style="--0:#ECC48D;--1:#3B61B0">set</span><span style="--0:#D6DEEB;--1:#403F53"> </span><span style="--0:#F78C6C;--1:#AA0982">\</span></div></div><div class="ec-line"><div class="code"><span class="indent">  </span><span style="--0:#ECC48D;--1:#3B61B0">RESEND_API_KEY=re_...</span><span style="--0:#D6DEEB;--1:#403F53"> </span><span style="--0:#F78C6C;--1:#AA0982">\</span></div></div><div class="ec-line"><div class="code"><span class="indent">  </span><span style="--0:#ECC48D;--1:#3B61B0">RESEND_FROM_ADDRESS=</span><span style="--0:#D9F5DD;--1:#111111">"</span><span style="--0:#ECC48D;--1:#984E4D">PATTTTERNS &lt;notifications@yourdomain.com&gt;</span><span style="--0:#D9F5DD;--1:#111111">"</span><span style="--0:#D6DEEB;--1:#403F53"> </span><span style="--0:#F78C6C;--1:#AA0982">\</span></div></div><div class="ec-line"><div class="code"><span class="indent">  </span><span style="--0:#ECC48D;--1:#3B61B0">RESEND_ADMIN_TEMPLATE_ID=your-published-admin-template-id</span><span style="--0:#D6DEEB;--1:#403F53"> </span><span style="--0:#F78C6C;--1:#AA0982">\</span></div></div><div class="ec-line"><div class="code"><span class="indent">  </span><span style="--0:#ECC48D;--1:#3B61B0">RESEND_WEEKLY_TEMPLATE_ID=your-published-weekly-template-id</span><span style="--0:#D6DEEB;--1:#403F53"> </span><span style="--0:#F78C6C;--1:#AA0982">\</span></div></div><div class="ec-line"><div class="code"><span class="indent">  </span><span style="--0:#ECC48D;--1:#3B61B0">RESEND_WELCOME_TEMPLATE_ID=c56e3f1f-f1c8-48c7-8191-ec7c974ccd7c</span><span style="--0:#D6DEEB;--1:#403F53"> </span><span style="--0:#F78C6C;--1:#AA0982">\</span></div></div><div class="ec-line"><div class="code"><span class="indent">  </span><span style="--0:#ECC48D;--1:#3B61B0">ADMIN_NOTIFICATION_EMAIL=you@example.com</span><span style="--0:#D6DEEB;--1:#403F53"> </span><span style="--0:#F78C6C;--1:#AA0982">\</span></div></div><div class="ec-line"><div class="code"><span class="indent">  </span><span style="--0:#ECC48D;--1:#3B61B0">SIGNUP_WEBHOOK_SECRET=</span><span style="--0:#D9F5DD;--1:#111111">"</span><span style="--0:#ECC48D;--1:#984E4D">$(</span><span style="--0:#82AAFF;--1:#3B61B0">openssl</span><span style="--0:#ECC48D;--1:#984E4D"> </span><span style="--0:#ECC48D;--1:#3B61B0">rand</span><span style="--0:#ECC48D;--1:#984E4D"> </span><span style="--0:#82AAFF;--1:#3B61B0">-hex</span><span style="--0:#ECC48D;--1:#984E4D"> </span><span style="--0:#F78C6C;--1:#AA0982">32</span><span style="--0:#ECC48D;--1:#984E4D">)</span><span style="--0:#D9F5DD;--1:#111111">"</span><span style="--0:#D6DEEB;--1:#403F53"> </span><span style="--0:#F78C6C;--1:#AA0982">\</span></div></div><div class="ec-line"><div class="code"><span class="indent">  </span><span style="--0:#ECC48D;--1:#3B61B0">APP_URL=https://patttterns.com</span><span style="--0:#D6DEEB;--1:#403F53"> </span><span style="--0:#F78C6C;--1:#AA0982">\</span></div></div><div class="ec-line"><div class="code"><span class="indent">  </span><span style="--0:#82AAFF;--1:#3B61B0">--project-ref</span><span style="--0:#D6DEEB;--1:#403F53"> </span><span style="--0:#ECC48D;--1:#3B61B0">YOUR_PROJECT_REF</span></div></div></code></pre><div class="copy"><div aria-live="polite"></div><button title="Copy to clipboard" data-copied="Copied!" data-code="npx supabase secrets set \  RESEND_API_KEY=re_... \  RESEND_FROM_ADDRESS=&quot;PATTTTERNS <notifications@yourdomain.com>&quot; \  RESEND_ADMIN_TEMPLATE_ID=your-published-admin-template-id \  RESEND_WEEKLY_TEMPLATE_ID=your-published-weekly-template-id \  RESEND_WELCOME_TEMPLATE_ID=c56e3f1f-f1c8-48c7-8191-ec7c974ccd7c \  ADMIN_NOTIFICATION_EMAIL=you@example.com \  SIGNUP_WEBHOOK_SECRET=&quot;$(openssl rand -hex 32)&quot; \  APP_URL=https://patttterns.com \  --project-ref YOUR_PROJECT_REF"><div></div></button></div></figure></div>
 <div class="sl-heading-wrapper level-h3"><h3 id="resend-template-variables">Resend template variables</h3><a class="sl-anchor-link" href="#resend-template-variables"><span aria-hidden="true" class="sl-anchor-icon"><svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="m12.11 15.39-3.88 3.88a2.52 2.52 0 0 1-3.5 0 2.47 2.47 0 0 1 0-3.5l3.88-3.88a1 1 0 1 0-1.42-1.42l-3.88 3.89a4.48 4.48 0 0 0 6.33 6.33l3.89-3.88a1 1 0 0 0-1.42-1.42m8.58-12.08a4.49 4.49 0 0 0-6.33 0l-3.89 3.88a1 1 0 1 0 1.42 1.42l3.88-3.88a2.52 2.52 0 0 1 3.5 0 2.47 2.47 0 0 1 0 3.5l-3.88 3.88a1 1 0 0 0 0 1.42 1 1 0 0 0 1.42 0l3.88-3.89a4.49 4.49 0 0 0 0-6.33M8.83 15.17a1 1 0 0 0 .71.29 1 1 0 0 0 .71-.29l4.92-4.92a1 1 0 1 0-1.42-1.42l-4.92 4.92a1 1 0 0 0 0 1.42"></path></svg></span><span class="sr-only" data-pagefind-ignore>Section titled “Resend template variables”</span></a></div>
 <p><strong>Welcome</strong> uses a separate published template (<code dir="auto">RESEND_WELCOME_TEMPLATE_ID</code>). Copy is static in Resend; the function only sends <code dir="auto">USERNAME</code> (first name). <code dir="auto">from</code> is omitted so the template From is used.</p>
-<p><strong>Admin / weekly</strong> still use <code dir="auto">RESEND_ADMIN_TEMPLATE_ID</code> and the variables below.</p>
+<p><strong>Admin events</strong> use <code dir="auto">RESEND_ADMIN_TEMPLATE_ID</code> (Dynamic Note). <strong>Weekly</strong> uses <code dir="auto">RESEND_WEEKLY_TEMPLATE_ID</code> and scalar variables listed in <a href="https://github.com/pabliqe/patttterns-next/blob/main/docs/templates/resend-patttterns-weekly.html"><code dir="auto">docs/templates/resend-patttterns-weekly.html</code></a> — no <code dir="auto">DETAILS_HTML</code> blob.</p>
 <table>
 <thead>
 <tr>
@@ -320,7 +353,13 @@
 <td><code dir="auto">DETAILS_HTML</code></td>
 <td>—</td>
 <td>Event detail rows</td>
-<td>Metrics + top patterns</td>
+<td>—</td>
+</tr>
+<tr>
+<td><code dir="auto">TOTAL_USERS</code> / grid pills</td>
+<td>—</td>
+<td>—</td>
+<td>Numbers + <code dir="auto">↑ +N vs last week</code></td>
 </tr>
 <tr>
 <td><code dir="auto">CTA_LABEL</code> / <code dir="auto">CTA_URL</code></td>
@@ -336,7 +375,7 @@
 </tr>
 </tbody>
 </table>
-<p>HTML source of record: <a href="https://github.com/pabliqe/patttterns-next/blob/main/docs/templates/resend-patttterns-admin.html"><code dir="auto">docs/templates/resend-patttterns-admin.html</code></a>.</p>
+<p>HTML sources of record: <a href="https://github.com/pabliqe/patttterns-next/blob/main/docs/templates/resend-patttterns-admin.html"><code dir="auto">resend-patttterns-admin.html</code></a> and <a href="https://github.com/pabliqe/patttterns-next/blob/main/docs/templates/resend-patttterns-weekly.html"><code dir="auto">resend-patttterns-weekly.html</code></a>.</p>
 <hr>
 <div class="sl-heading-wrapper level-h2"><h2 id="npm-scripts">npm scripts</h2><a class="sl-anchor-link" href="#npm-scripts"><span aria-hidden="true" class="sl-anchor-icon"><svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="m12.11 15.39-3.88 3.88a2.52 2.52 0 0 1-3.5 0 2.47 2.47 0 0 1 0-3.5l3.88-3.88a1 1 0 1 0-1.42-1.42l-3.88 3.89a4.48 4.48 0 0 0 6.33 6.33l3.89-3.88a1 1 0 0 0-1.42-1.42m8.58-12.08a4.49 4.49 0 0 0-6.33 0l-3.89 3.88a1 1 0 1 0 1.42 1.42l3.88-3.88a2.52 2.52 0 0 1 3.5 0 2.47 2.47 0 0 1 0 3.5l-3.88 3.88a1 1 0 0 0 0 1.42 1 1 0 0 0 1.42 0l3.88-3.89a4.49 4.49 0 0 0 0-6.33M8.83 15.17a1 1 0 0 0 .71.29 1 1 0 0 0 .71-.29l4.92-4.92a1 1 0 1 0-1.42-1.42l-4.92 4.92a1 1 0 0 0 0 1.42"></path></svg></span><span class="sr-only" data-pagefind-ignore>Section titled “npm scripts”</span></a></div>
 <table>
@@ -406,6 +445,14 @@
 <tr>
 <td><code dir="auto">get_weekly_admin_metrics failed</code> / schema cache</td>
 <td>Paste rendered <code dir="auto">WEEKLY_ADMIN_METRICS.sql</code>. It ends with <code dir="auto">NOTIFY pgrst</code>.</td>
+</tr>
+<tr>
+<td><code dir="auto">2,000 character limit per value</code></td>
+<td>Weekly must use the scalar template, not <code dir="auto">DETAILS_HTML</code>. Paste <code dir="auto">resend-patttterns-weekly.html</code> and remove leftover <code dir="auto">DETAILS_HTML</code>.</td>
+</tr>
+<tr>
+<td><code dir="auto">Missing required secret: RESEND_WEEKLY_TEMPLATE_ID</code></td>
+<td>Put the published Weekly Report UUID in <code dir="auto">.env.local</code> and run <code dir="auto">npm run supabase:secrets:resend</code>.</td>
 </tr>
 <tr>
 <td><code dir="auto">email_send_failed</code></td>
