@@ -94,8 +94,12 @@
 <td><code dir="auto">navbar</code></td>
 </tr>
 <tr>
-<td>Pattern footer CTA</td>
+<td>Pattern footer CTA (<code dir="auto">PatternFooterSignupCta</code>)</td>
 <td><code dir="auto">pattern_footer</code></td>
+</tr>
+<tr>
+<td>Bookmark drawer Create account</td>
+<td><code dir="auto">bookmark_drawer</code></td>
 </tr>
 <tr>
 <td>My Library header</td>
@@ -209,7 +213,7 @@ in URL hash.</li>
 <li><code dir="auto">expiresAt</code></li>
 <li><code dir="auto">user</code> (normalized user object, including <code dir="auto">provider</code> read from Supabase <code dir="auto">app_metadata.provider</code>)</li>
 </ul>
-<p><code dir="auto">user.provider</code> is what <code dir="auto">sign_in_completed</code> analytics reports, since the completing page has no memory of which button started the flow.</p>
+<p><code dir="auto">user.provider</code> is what <code dir="auto">sign_in_completed</code> analytics reports, since the completing page has no memory of which button started the flow. The callback page fires <code dir="auto">trackSignInCompletedOnce</code> after a successful token exchange; <code dir="auto">useUserSync</code> is a same-tab fallback and shares a <code dir="auto">sessionStorage</code> guard so the event is not double-counted.</p>
 <div class="sl-heading-wrapper level-h2"><h2 id="sign-out">Sign-out</h2><a class="sl-anchor-link" href="#sign-out"><span aria-hidden="true" class="sl-anchor-icon"><svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="m12.11 15.39-3.88 3.88a2.52 2.52 0 0 1-3.5 0 2.47 2.47 0 0 1 0-3.5l3.88-3.88a1 1 0 1 0-1.42-1.42l-3.88 3.89a4.48 4.48 0 0 0 6.33 6.33l3.89-3.88a1 1 0 0 0-1.42-1.42m8.58-12.08a4.49 4.49 0 0 0-6.33 0l-3.89 3.88a1 1 0 1 0 1.42 1.42l3.88-3.88a2.52 2.52 0 0 1 3.5 0 2.47 2.47 0 0 1 0 3.5l-3.88 3.88a1 1 0 0 0 0 1.42 1 1 0 0 0 1.42 0l3.88-3.89a4.49 4.49 0 0 0 0-6.33M8.83 15.17a1 1 0 0 0 .71.29 1 1 0 0 0 .71-.29l4.92-4.92a1 1 0 1 0-1.42-1.42l-4.92 4.92a1 1 0 0 0 0 1.42"></path></svg></span><span class="sr-only" data-pagefind-ignore>Section titled “Sign-out”</span></a></div>
 <ul>
 <li><code dir="auto">signOutFromSupabase(accessToken)</code> calls Supabase logout endpoint.</li>
